@@ -65,5 +65,6 @@ Free pins with ADC inputs: PE3 (AIN0), PE2 (AIN1), PE1 (AIN2), PE0 (AIN3), PD3 (
 | [1. Measuring Time](/experiments/exp1-measuring-time) | PE1, PE2, PE3 | Debug pins to the logic analyzer's CH0, CH1, CH2 |
 | [2. Sampling and a PC Dashboard](/experiments/exp2-sampling) | PE3 (AIN0), PE1, PA0, PA1 | Signal or potentiometer in; debug pin; USB serial to the PC |
 | [3. I2C Sensors and Displays](/experiments/exp3-i2c) | PB2 (SCL), PB3 (SDA), PF1 | The I2C bus to the LCD backpack and the LM75B; the alarm LED |
+| [4. SPI, DMA and Waveforms](/experiments/exp4-spi-dma) | PA2 (SCK), PA3 (CS), PA5 (SDI) | SSI0 to the MCP4921 DAC |
 
 This table grows as experiments are added.
