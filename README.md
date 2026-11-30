@@ -6,7 +6,7 @@ Step-by-step lab manual for ENCS5140 at Birzeit University, on one board: the TM
 
 **[Open the manual](https://encs5140-new.birzeit.me)** · [Setup guide](https://encs5140-new.birzeit.me/setup/) · [All labs](https://birzeit.me)
 
-> Work in progress: Experiments 1 to 4 are written; the rest are planned in the Experiment Navigator.
+> Work in progress: Experiments 1 to 5 are written; the rest are planned in the Experiment Navigator.
 
 ## Run it locally
 

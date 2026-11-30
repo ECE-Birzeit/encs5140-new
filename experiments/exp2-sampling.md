@@ -145,7 +145,7 @@ The profiler is the one you wrote in Experiment 1's Task:
 - `sample_timer_init()` comes last, so no conversion starts before the UART and the ADC are ready.
 - The loop empties the buffer as fast as the UART takes characters. Each line is `raw,average`.
 
-Build, flash, and run. Then start the plotter on the PC, with the LaunchPad's serial port (Device Manager on Windows; `ls /dev/tty.usbmodem*` on macOS). Close Keil's or PuTTY's serial window first: only one program can open the port.
+Build, flash, and run. Then start the plotter on the PC, with the LaunchPad's serial port (Device Manager on Windows; `ls /dev/cu.usbmodem*` on macOS: use the `cu.` name, since opening `tty.` can hang). Close Keil's or PuTTY's serial window first: only one program can open the port.
 
 ::: code-group
 <<< @/snippets/exp2/plot.py{python} [plot.py]

@@ -41,7 +41,6 @@ export default {
 
   // Experiments that aren't written yet, listed (without a link) in the Experiment Navigator
   planned: [
-    { n: 5, title: 'PWM and Motor Drive', topics: 'PWM module, H-bridge, PWM frequency and resolution' },
     { n: 6, title: 'Input Capture and the Quadrature Encoder', topics: 'Edge-time mode, ultrasonic distance, QEI position and speed' },
     { n: 7, title: 'Closed-Loop Speed Control', topics: 'PI controller as a periodic task, step response, tuning' },
     { n: 8, title: 'Scheduling Without an OS', topics: 'Super-loop vs task table, NVIC priorities, CPU utilization, deadline misses' },

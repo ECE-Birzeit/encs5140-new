@@ -3,7 +3,7 @@
 
 Install once:  pip install pyserial matplotlib
 Run:           python plot.py COM5            (Windows; see Device Manager for the number)
-               python plot.py /dev/tty.usbmodem0E2...   (macOS)
+               python plot.py /dev/cu.usbmodem0E2...    (macOS: the cu. name; tty. can hang)
 Options:       --fs 500      the sampling rate in the firmware (FS_HZ)
                --seconds 1   how much history to show
 """
