@@ -67,3 +67,10 @@
   background-color: color-mix(in srgb, var(--vp-c-brand-1) 16%, transparent);
   box-shadow: inset 3px 0 0 var(--vp-c-brand-1);
 }
+
+/* Home hero: the course name is long, so set it smaller than the course code and balance
+   the break, giving two lines ("Real-Time and Interfacing / Techniques Laboratory")
+   instead of four. Sizes fit the hero's 36rem text column at each breakpoint. */
+.VPHero .text { text-wrap: balance; font-size: 1.625rem; }
+@media (min-width: 640px) { .VPHero .text { font-size: 2.25rem; } }
+@media (min-width: 960px) { .VPHero .text { font-size: 2.375rem; line-height: 1.2; } }

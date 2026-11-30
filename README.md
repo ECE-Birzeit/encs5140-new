@@ -1,10 +1,10 @@
-<a href="https://encs5140.birzeit.me"><img src="public/og.png" alt="ENCS5140 Real-Time and Interfacing Techniques Laboratory" width="100%"></a>
+<a href="https://encs5140-new.birzeit.me"><img src="public/og.png" alt="ENCS5140 Real-Time and Interfacing Techniques Laboratory" width="100%"></a>
 
 # ENCS5140 · Real-Time and Interfacing Techniques Laboratory
 
 Step-by-step lab manual for ENCS5140 at Birzeit University, on one board: the TM4C123 LaunchPad. Students measure time, sample and filter signals, talk to I2C and SPI devices, drive and control a motor, then schedule it all by hand and with FreeRTOS. Every experiment ends with numbers read off a logic analyzer or the cycle counter.
 
-**[Open the manual](https://encs5140.birzeit.me)** · [Setup guide](https://encs5140.birzeit.me/setup/) · [All labs](https://birzeit.me)
+**[Open the manual](https://encs5140-new.birzeit.me)** · [Setup guide](https://encs5140-new.birzeit.me/setup/) · [All labs](https://birzeit.me)
 
 > Work in progress: Experiments 1 to 4 are written; the rest are planned in the Experiment Navigator.
 
@@ -13,8 +13,8 @@ Step-by-step lab manual for ENCS5140 at Birzeit University, on one board: the TM
 Requires [Node.js](https://nodejs.org) 24 and npm.
 
 ```sh
-git clone https://github.com/ECE-Birzeit/encs5140.git
-cd encs5140
+git clone https://github.com/ECE-Birzeit/encs5140-new.git
+cd encs5140-new
 npm ci
 npm run dev        # http://localhost:5173, reloads as you edit
 ```
