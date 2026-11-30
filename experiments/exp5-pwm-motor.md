@@ -1,7 +1,7 @@
 ---
 title: PWM and Motor Drive
 short: PWM and Motor Drive
-description: Generate PWM with the TM4C123's PWM module, drive a DC motor through an L298N H-bridge in both directions, and measure how speed follows duty cycle, where the motor stalls, and how fast it responds.
+description: Generate PWM with the TM4C123's PWM module, drive a DC motor in both directions through an H-bridge driver (DRV8833, TB6612FNG or IBT-2), and measure how speed follows duty cycle, where the motor stalls, and how fast it responds.
 outline: deep
 ---
 
@@ -9,7 +9,7 @@ outline: deep
 
 A microcontroller pin gives a few milliamps at 3.3 V; a motor wants hundreds of milliamps at 6 to 12 V. **Power interfacing** bridges that gap: the microcontroller decides, and a driver chip switches the real current. The decision is made with **pulse-width modulation**: switching the motor fully on and off thousands of times a second, and setting the speed by how much of each period it is on.
 
-In this experiment you set up the TM4C123's dedicated PWM module, drive a DC motor in both directions through an L298N H-bridge, and measure the motor itself: how speed follows duty cycle, the duty below which it doesn't turn at all, and how quickly it speeds up. These numbers are what the speed controller in Experiment 7 has to work with.
+In this experiment you set up the TM4C123's dedicated PWM module, drive a DC motor in both directions through an H-bridge driver, and measure the motor itself: how speed follows duty cycle, the duty below which it doesn't turn at all, and how quickly it speeds up. These numbers are what the speed controller in Experiment 7 has to work with.
 
 ## Objectives
 
@@ -48,10 +48,11 @@ The counter's clock is the system clock divided by `PWMDIV` in the `RCC` registe
 | --- | --- | --- | --- |
 | `SYSCTL->RCC` | `USEPWMDIV` (bit 20), `PWMDIV` (bits 19:17) | 1, 0x0 | PWM clock = 50 MHz / 2 = 25 MHz |
 | `PWM0->_3_CTL` | `ENABLE` (bit 0), `MODE` (bit 1) | 1, 0 | Generator 3 on, counting down |
-| `PWM0->_3_GENA` | `ACTLOAD`, `ACTCMPAD` | 3, 2 | High at reload, low at comparator A |
-| `PWM0->_3_LOAD` | | 25 MHz / f - 1 | The period |
-| `PWM0->_3_CMPA` | | LOAD - LOAD × D | The duty cycle |
-| `PWM0->ENABLE` | `PWM6EN` (bit 6) | 1 | Send generator 3's A output to its pin, M0PWM6 (PC4) |
+| `PWM0->_3_GENA` | `ACTLOAD`, `ACTCMPAD` | 3, 2 | Output A: high at reload, low at comparator A |
+| `PWM0->_3_GENB` | `ACTLOAD`, `ACTCMPBD` | 3, 2 | Output B: high at reload, low at comparator B |
+| `PWM0->_3_LOAD` | | 25 MHz / f - 1 | The period, shared by both outputs |
+| `PWM0->_3_CMPA`, `_3_CMPB` | | LOAD - LOAD × D | The duty cycle of each output |
+| `PWM0->ENABLE` | `PWM6EN` (bit 6), `PWM7EN` (bit 7) | one at a time | Send output A to M0PWM6 (PC4), or output B to M0PWM7 (PC5). A disabled output is held low. |
 
 | PWM frequency | LOAD | Steps per period |
 | --- | --- | --- |
@@ -59,20 +60,28 @@ The counter's clock is the system clock divided by `PWMDIV` in the `RCC` registe
 | 5 kHz | 4,999 | 5,000 |
 | 20 kHz | 1,249 | 1,250 |
 
-Two edge cases: 0% would ask for high and low on the same tick, so the program switches the output off instead; 100% gives CMPA = 0, which leaves one low tick per period (99.92% at 20 kHz).
+Two edge cases: 0% would ask for high and low on the same tick, so the program switches both outputs off instead; 100% gives CMPA = 0, which leaves one low tick per period (99.92% at 20 kHz).
 
 ### The H-bridge
 
-A motor turns the other way when its voltage is reversed. An **H-bridge** does this with four switches arranged in an H around the motor: closing one diagonal pair drives current one way, the other pair the other way. The L298N contains two H-bridges; this lab uses bridge A.
+A motor turns the other way when its voltage is reversed. An **H-bridge** does this with four switches arranged in an H around the motor: closing one diagonal pair drives current one way, the other pair the other way. Three common driver modules work in this lab. Pick the one that fits your motor:
 
-| ENA | IN1 | IN2 | Motor |
-| --- | --- | --- | --- |
-| PWM | High | Low | Turns one way, speed set by the duty cycle |
-| PWM | Low | High | Turns the other way |
-| High | Equal | Equal | Brakes: both motor terminals tied together |
-| Low | Any | Any | Coasts: the bridge is off |
+| Driver | Motor supply | Current per motor | Logic input | Best for |
+| --- | --- | --- | --- | --- |
+| **DRV8833** (TI), two bridges | 2.7 to 10.8 V | 1.5 A RMS, 2 A peak | High above 2 V | Small battery-powered robots, 3 to 9 V motors |
+| **TB6612FNG** (Toshiba), two bridges | Up to 15 V (4.5 to 13.5 V recommended) | 1.2 A average, 3.2 A peak | High above 0.7 × VCC | Moderate-power projects, most 6 to 12 V gear motors |
+| **IBT-2** (two Infineon BTS7960 half bridges), one bridge | 6 to 27 V | 43 A peak | 3.3 to 5 V | Large motors: wheelchairs, e-bikes, wipers |
 
-The PWM goes to ENA, so the bridge switches on and off at the PWM frequency; IN1 and IN2 only pick the direction. The L298N reads 3.3 V logic as high, so the LaunchPad can drive it directly.
+None of them has a separate speed pin in this wiring. Each bridge has two inputs, and the PWM goes to the input for the direction you want while the other one stays low:
+
+| PC4 (IN1, AIN1, RPWM) | PC5 (IN2, AIN2, LPWM) | Motor |
+| --- | --- | --- |
+| PWM | Low | Forward, speed set by the duty cycle |
+| Low | PWM | Reverse |
+| Low | Low | Stopped: the bridge is off (DRV8833: coast; TB6612FNG: stop, outputs high impedance) |
+| High | High | Brake on the DRV8833 and TB6612FNG: both motor terminals tied together |
+
+The TM4C123's generator 3 has two outputs, A on PC4 and B on PC5, so one generator drives both inputs. A third pin, PA6, wakes the driver up: the DRV8833's nSLEEP, the TB6612FNG's STBY (and its PWMA, held high so AIN1 and AIN2 do the speed and direction), or the IBT-2's R_EN and L_EN.
 
 ### What the motor tells you
 
@@ -89,49 +98,53 @@ Use the CPR at the output shaft, after the gearbox, if your motor's datasheet gi
 The program sweeps the motor through 0, 20, 40, 60, 80 and 100% duty, forward then reverse, holding each step for 2 seconds. You measure the speed at each step from the encoder.
 
 ::: danger Power the motor from its own supply
-Never power the motor from the LaunchPad. Connect a bench supply at the motor's rated voltage (for example 12 V) to the L298N's motor-supply terminal, and connect its ground, the L298N's ground and the LaunchPad's GND together. Remove the ENA jumper on the L298N board so the PWM controls the speed.
+Never power the motor from the LaunchPad. Connect a bench supply at the motor's rated voltage to the driver's motor-supply terminal, and connect its ground, the driver's ground and the LaunchPad's GND together. Stay inside your driver's limit: **10.8 V on the DRV8833**, 13.5 V on the TB6612FNG, 27 V on the IBT-2.
 :::
 
 ### Step 1: Wire it and add the definitions
 
-| Signal | LaunchPad | L298N / motor | Logic analyzer |
-| --- | --- | --- | --- |
-| PWM (speed) | PC4 (M0PWM6) | ENA (jumper removed) | CH0 |
-| Direction | PA6 | IN1 | |
-| Direction | PA7 | IN2 | |
-| Motor | | OUT1, OUT2 to the motor's two terminals | |
-| Encoder channel A | | Encoder A output | CH1 |
-| Encoder power | 3.3 V, GND | Encoder VCC, GND | |
-| Ground | GND | GND (and the bench supply's ground) | GND |
+| Signal | LaunchPad | DRV8833 | TB6612FNG | IBT-2 | Logic analyzer |
+| --- | --- | --- | --- | --- | --- |
+| Forward PWM | PC4 (M0PWM6) | AIN1 | AIN1 | RPWM | CH0 |
+| Reverse PWM | PC5 (M0PWM7) | AIN2 | AIN2 | LPWM | CH2 |
+| Driver enable | PA6 | nSLEEP | STBY and PWMA | R_EN and L_EN | |
+| Logic supply | 3.3 V or VBUS (5 V) | | VCC to 3.3 V | VCC to VBUS (5 V) | |
+| Motor supply | | VM | VM | B+, B- | |
+| Motor | | AOUT1, AOUT2 | AO1, AO2 | M+, M- | |
+| Encoder channel A | | | | | CH1 |
+| Ground | GND | GND | GND | GND | GND |
+
+Module boards print the pin names differently (nSLEEP is often SLP or EEP; some DRV8833 boards call VM "VCC"), so match them against your board's silkscreen. Power the encoder from 3.3 V and GND, and connect the bench supply's ground to the same GND.
 
 <<< @/snippets/exp5/main.c#defines{c}
 
-- `PCTL_PC4_PWM` gives PC4 to the PWM module: value 4 selects M0PWM6.
+- `PCTL_PC45_PWM` gives PC4 and PC5 to the PWM module: value 4 selects M0PWM6 and M0PWM7.
 - `RCC_USEPWMDIV` and `RCC_PWMDIV_2` set the PWM clock to 25 MHz.
-- `GENA_HIGH_AT_LOAD` and `GENA_LOW_AT_CMPA` are the two actions from the Background.
+- `GEN_HIGH_AT_LOAD`, `GENA_LOW_AT_CMPA` and `GENB_LOW_AT_CMPB` are the actions from the Background, for both outputs.
 - `PWM_HZ` sets the frequency, and `PWM_LOAD` the matching period. It must stay under 65,536 (16 bits).
 
 ### Step 2: Add the PWM functions
 
 <<< @/snippets/exp5/main.c#pwm{c}
 
-- `pwm_init()` sets the clock divider before the generator, and configures the generator while it is off.
-- `pwm_set()` turns a percentage into CMPA with the formula from the Background, and switches the output off for 0%.
+- `pwm_init()` sets the clock divider before the generator, and configures the generator and both its outputs while it is off.
+- `pwm_set()` turns a percentage into a compare value with the formula from the Background and gives it to both outputs. Neither reaches a pin until `motor_set()` enables it.
 
 ### Step 3: Add the motor functions and `main`
 
 <<< @/snippets/exp5/main.c#motor{c}
 
-- `motor_set()` puts the H-bridge truth table into code: the sign of `dir` picks IN1 or IN2, and the duty cycle goes to the PWM.
-- Direction 0 sets both inputs low and the PWM off: the motor coasts.
+- `motor_init()` sets PA6 high to wake the driver up.
+- `motor_set()` puts the truth table into code: it disables both outputs (both inputs low), then enables PC4's output for forward or PC5's for reverse.
+- Direction 0, or 0%, leaves both inputs low: the motor stops.
 
 <<< @/snippets/exp5/main.c#main{c}
 
 - The sweep stops the motor for one step between forward and reverse, so the bridge never reverses a spinning motor straight away.
 
-Build, flash, and run. In PulseView, capture CH0 and CH1 at 4 MHz or more and add the **Timing** decoder on CH1 to read the encoder's period.
+Build, flash, and run. In PulseView, capture CH0, CH1 and CH2 at 4 MHz or more and add the **Timing** decoder on CH1 to read the encoder's period.
 
-**Check:** CH0 is a 20 kHz square wave (50 µs period) whose high time grows in 20% steps every 2 seconds. The motor speeds up with each step, stops, then runs the other way. `duty_pct` and `direction` in the Watch window follow the sweep.
+**Check:** going forward, CH0 is a 20 kHz square wave (50 µs period) whose high time grows in 20% steps every 2 seconds, and CH2 stays low. In reverse they swap. The motor speeds up with each step, stops, then runs the other way. `duty_pct` and `direction` in the Watch window follow the sweep.
 
 <RecordTable id="sweep" title="Speed against duty cycle (forward)">
 
@@ -159,7 +172,7 @@ Build, flash, and run. In PulseView, capture CH0 and CH1 at 4 MHz or more and ad
 
 <Checklist id="activity" title="Activity checklist">
 
-- Does CH0 show a 50 µs period, with the high time stepping up by 20%?
+- Does CH0 show a 50 µs period, with the high time stepping up by 20%, while CH2 stays low (and the other way round in reverse)?
 - Does the motor turn both ways, and stop in between?
 - Did you find the dead zone, and can you explain why it exists?
 - Is speed proportional to duty cycle above the dead zone, or not quite?
@@ -171,7 +184,6 @@ Build, flash, and run. In PulseView, capture CH0 and CH1 at 4 MHz or more and ad
 | --- | --- |
 | Set `PWM_HZ` to 500 | A loud whine at 500 Hz, and rougher running at low duty. The PWM now has 50,000 steps instead of 1,250. |
 | Set `PWM_HZ` to 5000 | Still audible, but quieter. Most small motors run smoothly from about 20 kHz up. |
-| Make `motor_set(0, …)` set both IN1 and IN2 high with the PWM at 100% | The motor stops sharply (braking) instead of coasting. Compare the stopping times on the encoder. |
 | Set `PWM_HZ` to 300 | `PWM_LOAD` no longer fits 16 bits and wraps: the frequency is wrong. The PWM clock divider would have to go up. |
 :::
 
@@ -182,11 +194,12 @@ Build, flash, and run. In PulseView, capture CH0 and CH1 at 4 MHz or more and ad
 ::: details Common problems
 | Symptom | Cause and fix |
 | --- | --- |
-| No signal on PC4 | `PCTL` or `AFSEL` for PC4 not set, or `PWM6EN` not set in `ENABLE`. A duty of 0% also turns it off. |
-| PC4 switches, but the motor doesn't turn | The ENA jumper is still fitted (it ties ENA high), the motor supply is off, or the grounds aren't connected. |
-| The motor runs one way only | IN1 or IN2 isn't wired, or both direction pins are on the same input. |
+| No signal on PC4 or PC5 | `PCTL` or `AFSEL` for the pin not set. Only one of the two switches at a time, and neither at 0%. |
+| The PWM is there, but the motor doesn't turn | PA6 isn't wired, so the driver is asleep (on the TB6612FNG, PWMA must be on PA6 too). Or the motor supply is off, or the grounds aren't connected. |
+| The motor runs one way only | PC5 (or PC4) isn't wired, or both PWM pins go to the same input. |
 | The frequency is wrong by a factor of 32 | The PWM divider is still at its reset value (/64): `RCC_USEPWMDIV` and `RCC_PWMDIV_2` must be written before the generator starts. |
-| The L298N gets hot | Normal at high current: it drops about 2 V. Keep the motor within the module's rating. |
+| The DRV8833 cuts out at full duty or when reversing | It shuts the bridge off above about 2 A. The motor draws too much: use the TB6612FNG or the IBT-2. |
+| The TB6612FNG does nothing | Its VCC (logic supply) isn't connected: it needs 3.3 V as well as VM. |
 :::
 
 ## Task
