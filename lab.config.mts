@@ -34,9 +34,21 @@ export default {
 
   // Three short cards on the home page
   features: [
-    { title: 'What students build', details: 'One real-time system, a motor test station, built up experiment by experiment: sampling, buses, motor control, then scheduling by hand and with FreeRTOS.' },
-    { title: 'Measured, not assumed', details: 'Every experiment ends with a number read off a logic analyzer or the cycle counter: a latency, a CPU load, a step response, a blocking time.' },
-    { title: 'Works offline', details: 'Install the site from the browser menu and every page, image and code listing opens without internet.' },
+    {
+      icon: { src: '/icons/timing.svg', alt: 'Timing pulse', width: 28, height: 28, wrap: true },
+      title: 'Timing and Sampling',
+      details: 'Measure execution time and interrupt latency with SysTick and the cycle counter, then sample the ADC at an exact rate from a hardware timer.',
+    },
+    {
+      icon: { src: '/icons/motor.svg', alt: 'DC motor', width: 28, height: 28, wrap: true },
+      title: 'Buses and Motor Drive',
+      details: 'Talk to sensors over I²C, stream SPI data with µDMA, and drive a DC motor through an H-bridge with PWM, reading its speed from the encoder.',
+    },
+    {
+      icon: { src: '/icons/schedule.svg', alt: 'Task schedule', width: 28, height: 28, wrap: true },
+      title: 'Control and Scheduling',
+      details: 'Close a speed loop as a periodic task, schedule tasks by hand and then with FreeRTOS, and handle shared resources and deadline misses.',
+    },
   ],
 
   // Experiments that aren't written yet, listed (without a link) in the Experiment Navigator

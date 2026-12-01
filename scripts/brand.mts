@@ -20,12 +20,13 @@ function write(rel: string, data: string | Buffer) {
   wrote.push(rel)
 }
 
-// ENCS5140's mark: a timing pulse with a measurement bracket under it, as on the logic analyzer.
+// ENCS5140's mark: the one microcontroller the whole lab runs on, with a timing pulse on its die.
 // Shapes only, so it needs no fonts. pad > 0 draws it edge to edge (maskable and Apple icons).
 const mark = (bg: string, pad = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${64 + 2 * pad} ${64 + 2 * pad}">
 ${pad ? `<rect x="${-pad}" y="${-pad}" width="${64 + 2 * pad}" height="${64 + 2 * pad}" fill="${bg}"/>` : `<rect width="64" height="64" rx="12" fill="${bg}"/>`}
-<path d="M9 42 H19 V22 H32 V42 H42 V22 H55" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M19 51 H32 M19 48 V54 M32 48 V54" fill="none" stroke="#bbf7d0" stroke-width="3" stroke-linecap="round"/>
+<path d="M25 9 V16 M39 9 V16 M25 48 V55 M39 48 V55 M9 25 H16 M9 39 H16 M48 25 H55 M48 39 H55" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<rect x="16" y="16" width="32" height="32" rx="5" fill="none" stroke="#fff" stroke-width="4"/>
+<path d="M22 38 H27 V26 H37 V38 H42" fill="none" stroke="#bbf7d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 `
 write('favicon.svg', mark(lab.accent.light))
