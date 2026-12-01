@@ -10,7 +10,12 @@ const props = defineProps<{ lab: string; mode: 'track' | 'card' }>()
 
 type Entry = { lab: string; n: string; title: string; section?: string; url: string; t: number }
 
-const KEY = `ece-last-${props.lab}`
+// One cookie per site. On birzeit.me the subdomain names it (encs4110.birzeit.me -> ece-last-encs4110,
+// the same as the lab code), so two sites for the same course (encs5140, encs5140-new) don't share one.
+function key() {
+  const host = location.hostname
+  return `ece-last-${host.endsWith('.birzeit.me') ? host.split('.')[0] : props.lab}`
+}
 const MAX_AGE = 60 * 60 * 24 * 180 // 180 days
 const EXP = /\/experiments\/(?:exp)?(\d+)/
 
@@ -19,11 +24,12 @@ const { page } = useData()
 const last = ref<Entry | null>(null)
 
 function read(): Entry | null {
-  const m = document.cookie.match(new RegExp('(?:^|; )' + KEY + '=([^;]*)'))
+  const m = document.cookie.match(new RegExp('(?:^|; )' + key() + '=([^;]*)'))
   if (!m) return null
   try {
     const e = JSON.parse(decodeURIComponent(m[1]))
-    return e && typeof e.url === 'string' && e.url.startsWith(location.protocol + '//') ? e : null
+    // Only an entry for a page on this site: the cookie is visible to every *.birzeit.me site
+    return e && typeof e.url === 'string' && new URL(e.url).host === location.host ? e : null
   } catch {
     return null
   }
@@ -32,7 +38,7 @@ function read(): Entry | null {
 function write(e: Entry) {
   const domain = location.hostname.endsWith('birzeit.me') ? '; domain=.birzeit.me' : ''
   const secure = location.protocol === 'https:' ? '; Secure' : ''
-  document.cookie = `${KEY}=${encodeURIComponent(JSON.stringify(e))}; path=/; max-age=${MAX_AGE}; SameSite=Lax${secure}${domain}`
+  document.cookie = `${key()}=${encodeURIComponent(JSON.stringify(e))}; path=/; max-age=${MAX_AGE}; SameSite=Lax${secure}${domain}`
 }
 
 function clean(text: string) {
