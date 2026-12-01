@@ -59,6 +59,10 @@ export default withPwa(defineConfig({
   },
   lastUpdated: true,
 
+  // LaTeX math in any page: $inline$ and $$display$$ blocks, rendered to SVG at build time
+  // by MathJax (markdown-it-mathjax3), so pages need no script or font to show it.
+  markdown: { math: true },
+
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
     ['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],

@@ -22,7 +22,7 @@ This builds on two things you know: the ADC from ENCS4110, and the profiler from
 
 ### Sampling at a fixed rate
 
-A sampled signal is only meaningful if the samples are evenly spaced: every calculation that follows (filters, frequencies, controllers) assumes the time between samples is exactly 1 / f<sub>s</sub>. Starting each conversion from software inside a loop gives uneven spacing, because the loop's time varies. Instead, a **timer starts every conversion in hardware**:
+A sampled signal is only meaningful if the samples are evenly spaced: every calculation that follows (filters, frequencies, controllers) assumes the time between samples is exactly $1 / f_s$. Starting each conversion from software inside a loop gives uneven spacing, because the loop's time varies. Instead, a **timer starts every conversion in hardware**:
 
 - Timer0A runs in periodic mode with `TAILR = SystemCoreClock / FS_HZ - 1`, and its `TAOTE` bit makes every time-out a trigger for the ADC. No timer interrupt is needed.
 - The ADC's `EMUX` register selects that trigger for sample sequencer 3 (value `0x5`: timer).
@@ -39,19 +39,23 @@ The jitter of the sampling instants is now the jitter of a hardware timer: effec
 
 ### Aliasing
 
-The **sampling theorem** says a signal can be rebuilt from its samples only if the sampling rate is more than twice its highest frequency: f<sub>s</sub> > 2 f<sub>max</sub>. Half the sampling rate, f<sub>s</sub> / 2, is the **Nyquist frequency**.
+The **sampling theorem** says a signal can be rebuilt from its samples only if the sampling rate is more than twice its highest frequency: $f_s > 2 f_\text{max}$. Half the sampling rate, $f_s / 2$, is the **Nyquist frequency**.
 
-A frequency above the Nyquist frequency does not disappear: it **folds back** and shows up as a lower one, an **alias**. A sine of frequency f, sampled at f<sub>s</sub>, looks exactly like a sine of
+A frequency above the Nyquist frequency does not disappear: it **folds back** and shows up as a lower one, an **alias**. A sine of frequency $f$, sampled at $f_s$, looks exactly like a sine of
 
-> f<sub>alias</sub> = | f - k · f<sub>s</sub> |, for the whole number k that makes it smallest.
+$$
+f_\text{alias} = \left| f - k f_s \right|, \quad \text{for the whole number } k \text{ that makes it smallest}
+$$
 
-At f<sub>s</sub> = 500 Hz, a 450 Hz input gives the same samples as a 50 Hz one. Once sampled, no software can tell them apart. That is why real systems put an analog low-pass filter **before** the ADC.
+At $f_s = 500$ Hz, a 450 Hz input gives the same samples as a 50 Hz one. Once sampled, no software can tell them apart. That is why real systems put an analog low-pass filter **before** the ADC.
 
 ### A moving average in constant time
 
 A moving average of the last N samples smooths noise:
 
-> y[n] = (x[n] + x[n-1] + … + x[n-N+1]) / N
+$$
+y[n] = \frac{x[n] + x[n-1] + \dots + x[n-N+1]}{N}
+$$
 
 Adding N numbers every sample costs time that grows with N. A **running sum** does it in constant time: add the new sample, subtract the one that just left the window, and keep the window in a circular array.
 
@@ -62,7 +66,7 @@ idx = (idx + 1) & (N - 1);   // wrap around (N is a power of 2)
 y = sum >> SHIFT;            // divide by N = 2^SHIFT with a shift
 ```
 
-With N a power of 2, the division is a shift and the wrap-around is a mask. A moving average also has a quirk worth seeing: it cancels a sine whose period fits exactly into the window, at f<sub>s</sub> / N and its multiples.
+With N a power of 2, the division is a shift and the wrap-around is a mask. A moving average also has a quirk worth seeing: it cancels a sine whose period fits exactly into the window, at $f_s / N$ and its multiples.
 
 ### From the interrupt to `main`: a circular buffer
 
@@ -161,7 +165,7 @@ python plot.py COM5 --fs 500
 
 <RecordTable id="activity-alias" title="Aliasing at 500 Hz">
 
-| Generator frequency | Predicted alias at f<sub>s</sub> = 500 Hz | Frequency on the plot |
+| Generator frequency | Predicted alias at $f_s = 500$ Hz | Frequency on the plot |
 | --- | --- | --- |
 | 50 Hz | 50 Hz | |
 | 200 Hz | 200 Hz | |
@@ -193,7 +197,7 @@ python plot.py COM5 --fs 500
 ::: details More to try (optional)
 | Try this | What you'll see |
 | --- | --- |
-| Set the generator to 62.5 Hz | The average trace goes nearly flat: 62.5 Hz is f<sub>s</sub> / 8, and its period fits exactly into the 8-sample window. |
+| Set the generator to 62.5 Hz | The average trace goes nearly flat: 62.5 Hz is $f_s / 8$, and its period fits exactly into the 8-sample window. |
 | Set `AVG_N` to 32 and `AVG_SHIFT` to 5 | Smoother, but the average lags behind the raw trace. `p_isr` barely changes: the running sum costs the same for any N. |
 | Set `FS_HZ` to 2000 (and run the plotter with `--fs 2000`) | The UART can't keep up: `dropped` climbs and the plot has gaps. |
 | Set `FS_HZ` to 1000 | About 87% of the link: still no drops, but little margin. |
@@ -230,13 +234,17 @@ Smooth a **potentiometer**: the knob that will set the motor's speed in later ex
 
 A first-order IIR (infinite impulse response) filter needs no window at all, just its last output:
 
-> y[n] = y[n-1] + (x[n] - y[n-1]) / 2<sup>K</sup>
+$$
+y[n] = y[n-1] + \frac{x[n] - y[n-1]}{2^K}
+$$
 
-Each new sample moves the output a fraction 1 / 2<sup>K</sup> of the way toward it. In integers, keep the output scaled up by 2<sup>K</sup> in a variable `y_q` so no precision is lost:
+Each new sample moves the output a fraction $1 / 2^K$ of the way toward it. In integers, keep the output scaled up by $2^K$ in a variable `y_q` so no precision is lost:
 
-> y_q = y_q + x - (y_q >> K)  and  y = y_q >> K
+$$
+y_q \leftarrow y_q + x - (y_q \gg K), \qquad y = y_q \gg K
+$$
 
-A larger K means smoother output, but slower to follow a change: after a sudden step, y reaches 63% of the way in 2<sup>K</sup> samples and 95% in about 3 · 2<sup>K</sup>.
+A larger $K$ means smoother output, but slower to follow a change: after a sudden step, $y$ reaches 63% of the way in $2^K$ samples and 95% in about $3 \cdot 2^K$.
 
 Wire the potentiometer's ends to 3.3 V and GND, and its wiper to PE3, instead of the signal generator.
 

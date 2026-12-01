@@ -38,8 +38,8 @@ A system with a **hard** deadline fails if it is ever late, like an airbag or a 
 | Method | Resolution | Range before it wraps | Cost to the program |
 | --- | --- | --- | --- |
 | Debug pin + logic analyzer | About 42 ns at 24 MHz sampling | As long as the capture | Two store instructions |
-| SysTick (24-bit, counts down) | 1 cycle (20 ns) | 2<sup>24</sup> cycles, about 335 ms | Two loads; used by the RTOS later |
-| DWT cycle counter (32-bit, counts up) | 1 cycle (20 ns) | 2<sup>32</sup> cycles, about 86 s | Two loads |
+| SysTick (24-bit, counts down) | 1 cycle (20 ns) | $2^{24}$ cycles, about 335 ms | Two loads; used by the RTOS later |
+| DWT cycle counter (32-bit, counts up) | 1 cycle (20 ns) | $2^{32}$ cycles, about 86 s | Two loads |
 
 The debug pin shows **when** things happen and how they overlap, on several channels at once. The cycle counter gives exact numbers the program itself can keep, such as the worst case so far. We use both, and check that they agree.
 
@@ -67,7 +67,7 @@ The Cortex-M4 core has a **Data Watchpoint and Trace** (DWT) unit for debuggers.
 | `DWT->CTRL` | `CYCCNTENA` (bit 0) | Start `CYCCNT` counting |
 | `DWT->CYCCNT` | all 32 | The count: read it, or write 0 to restart |
 
-To time code, read `CYCCNT` before and after and subtract. Unsigned subtraction gives the right answer even if the counter wrapped in between, as long as less than 2<sup>32</sup> cycles passed. At 50 MHz, 50 cycles are 1 µs.
+To time code, read `CYCCNT` before and after and subtract. Unsigned subtraction gives the right answer even if the counter wrapped in between, as long as less than $2^{32}$ cycles passed. At 50 MHz, 50 cycles are 1 µs.
 
 ### Measuring interrupt latency with the timer itself
 

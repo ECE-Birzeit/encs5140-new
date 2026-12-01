@@ -53,7 +53,7 @@ The I2C module runs the bus for you, one byte at a time. You load the address an
 | Register | What it holds |
 | --- | --- |
 | `MCR` | `MFE` (bit 4) = 1: act as a master |
-| `MTPR` | The bus speed: SCL = 50 MHz / (2 × (6 + 4) × (TPR + 1)). TPR = 24 gives 100 kHz; TPR = 6 gives 357 kHz, the fastest standard-friendly setting below 400 kHz |
+| `MTPR` | The bus speed: $\text{SCL} = \dfrac{50\ \text{MHz}}{2 \times (6 + 4) \times (\text{TPR} + 1)}$. TPR = 24 gives 100 kHz; TPR = 6 gives 357 kHz, the fastest standard-friendly setting below 400 kHz |
 | `MSA` | The device address in bits 7:1, and R/W in bit 0 |
 | `MDR` | The byte to send, or the byte received |
 | `MCS`, written | The command: `RUN` (bit 0), `START` (bit 1), `STOP` (bit 2), `ACK` (bit 3) |

@@ -39,7 +39,7 @@ The SSI (synchronous serial interface) module runs SPI in hardware, with an 8-wo
 | --- | --- | --- | --- |
 | `CR1` | `SSE` (bit 1) | 0, then 1 | Off while configuring, then on. `MS` = 0: master |
 | `CPSR` | `CPSDVSR` | 2 | Clock prescaler, an even number from 2 to 254 |
-| `CR0` | `SCR` (bits 15:8) | 4 | SCK = 50 MHz / (CPSDVSR × (1 + SCR)) = 5 MHz |
+| `CR0` | `SCR` (bits 15:8) | 4 | $\text{SCK} = \dfrac{50\ \text{MHz}}{\text{CPSDVSR} \times (1 + \text{SCR})} = 5\ \text{MHz}$ |
 | `CR0` | `SPH`, `SPO` (bits 7, 6) | 0, 0 | SPI mode 0: clock idles low, data read on the rising edge |
 | `CR0` | `DSS` (bits 3:0) | `0xF` | 16-bit words |
 | `SR` | `TNF` (bit 1) | read | 1 while the transmit FIFO has room |
@@ -55,23 +55,25 @@ The MCP4921 takes one 16-bit word per sample: four command bits and 12 data bits
 | --- | --- | --- | --- |
 | 15 | A/B | 0 | Write the DAC (always 0 on the single-channel MCP4921) |
 | 14 | BUF | 0 | Reference input not buffered |
-| 13 | GA | 1 | Gain 1×: V<sub>out</sub> = V<sub>ref</sub> × D / 4096 |
+| 13 | GA | 1 | Gain 1×: $V_\text{out} = V_\text{ref} \times D / 4096$ |
 | 12 | SHDN | 1 | Output on |
 | 11:0 | D | 0 to 4095 | The sample |
 
-So every word is `0x3000 | sample`. With V<sub>ref</sub> tied to 3.3 V, 2048 gives about 1.65 V. Tie its LDAC pin to ground and the output changes as soon as CS rises at the end of each word.
+So every word is `0x3000 | sample`. With $V_\text{ref}$ tied to 3.3 V, 2048 gives about 1.65 V. Tie its LDAC pin to ground and the output changes as soon as CS rises at the end of each word.
 
 ### Direct digital synthesis
 
-A sine table holds one period in 64 samples. Stepping through it one entry per sample gives f<sub>s</sub> / 64 = 312.5 Hz at f<sub>s</sub> = 20 kHz, and only that frequency. **Direct digital synthesis** gets any frequency from the same table:
+A sine table holds one period in 64 samples. Stepping through it one entry per sample gives $f_s / 64 = 312.5$ Hz at $f_s = 20$ kHz, and only that frequency. **Direct digital synthesis** gets any frequency from the same table:
 
-- A 32-bit **phase** variable stands for a position in the period: 0 is the start, 2<sup>32</sup> is one full turn.
+- A 32-bit **phase** variable stands for a position in the period: 0 is the start, $2^{32}$ is one full turn.
 - Every sample, a **tuning word** is added to it. The phase wraps around naturally when it overflows.
 - The top 6 bits of the phase (`phase >> 26`) pick one of the 64 table entries.
 
-> f<sub>out</sub> = tuning × f<sub>s</sub> / 2<sup>32</sup>, so tuning = f<sub>out</sub> × 2<sup>32</sup> / f<sub>s</sub>
+$$
+f_\text{out} = \frac{\text{tuning} \times f_s}{2^{32}}, \qquad \text{so} \quad \text{tuning} = \frac{f_\text{out} \times 2^{32}}{f_s}
+$$
 
-For 440 Hz at 20 kHz, tuning = 94,489,280. The frequency step is f<sub>s</sub> / 2<sup>32</sup>, under a millionth of a hertz. The sampling theorem still applies: the output must stay below f<sub>s</sub> / 2 = 10 kHz, and near that limit each period has only a few samples.
+For 440 Hz at 20 kHz, tuning = 94,489,280. The frequency step is $f_s / 2^{32}$, under a millionth of a hertz. The sampling theorem still applies: the output must stay below $f_s / 2 = 10$ kHz, and near that limit each period has only a few samples.
 
 ### The hard deadline
 
@@ -188,7 +190,7 @@ With `USE_DMA` at 0:
 | Try this | What you'll see |
 | --- | --- |
 | Set `TONE_HZ` to 5000 | Only four samples per period: the output is a staircase that barely looks like a sine. |
-| Set `TONE_HZ` to 12000 | Above f<sub>s</sub> / 2: the scope shows 8000 Hz, the alias (20,000 - 12,000), as in Experiment 2 but on the output side. |
+| Set `TONE_HZ` to 12000 | Above $f_s / 2$: the scope shows 8000 Hz, the alias (20,000 - 12,000), as in Experiment 2 but on the output side. |
 | Add an RC low-pass on the output (1 kΩ, then 100 nF to ground) | The steps smooth out. This is the reconstruction filter every DAC output needs. |
 | Raise `FS_HZ` until `load_permille` passes 1000 | The handler can't keep up: the timer interrupts queue, the frequency drops below `TONE_HZ` and the waveform breaks. |
 :::

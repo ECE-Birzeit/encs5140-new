@@ -22,7 +22,7 @@ In this experiment you set up the TM4C123's dedicated PWM module, drive a DC mot
 
 ### PWM
 
-A PWM signal repeats at a fixed **period** T and is high for part of it, t<sub>on</sub>. The **duty cycle** is D = t<sub>on</sub> / T. A motor's winding is an inductor and its rotor has inertia, so it can't follow the individual pulses: it responds to their average, D times the supply voltage. Doubling the duty cycle roughly doubles the motor's drive voltage, without the driver ever wasting power in a half-on state.
+A PWM signal repeats at a fixed **period** $T$ and is high for part of it, $t_\text{on}$. The **duty cycle** is $D = t_\text{on} / T$. A motor's winding is an inductor and its rotor has inertia, so it can't follow the individual pulses: it responds to their average, $D$ times the supply voltage. Doubling the duty cycle roughly doubles the motor's drive voltage, without the driver ever wasting power in a half-on state.
 
 Two numbers describe a PWM output:
 
@@ -38,9 +38,11 @@ The TM4C123 has two PWM modules, each with four **generators**, and each generat
 | Counter reloads (= LOAD) | Drive the output **high** | `ACTLOAD` = 3 |
 | Counter passes comparator A while counting down | Drive the output **low** | `ACTCMPAD` = 2 |
 
-So the output is high from the reload until the counter reaches **CMPA**: t<sub>on</sub> = LOAD - CMPA ticks, out of LOAD + 1.
+So the output is high from the reload until the counter reaches **CMPA**: $t_\text{on} = \text{LOAD} - \text{CMPA}$ ticks, out of $\text{LOAD} + 1$.
 
-> CMPA = LOAD - LOAD × D, with D from 0 to 1
+$$
+\text{CMPA} = \text{LOAD} - \text{LOAD} \times D, \qquad 0 \le D \le 1
+$$
 
 The counter's clock is the system clock divided by `PWMDIV` in the `RCC` register. Here it is divided by 2: 25 MHz, 40 ns per tick.
 
@@ -51,7 +53,7 @@ The counter's clock is the system clock divided by `PWMDIV` in the `RCC` registe
 | `PWM0->_3_GENA` | `ACTLOAD`, `ACTCMPAD` | 3, 2 | Output A: high at reload, low at comparator A |
 | `PWM0->_3_GENB` | `ACTLOAD`, `ACTCMPBD` | 3, 2 | Output B: high at reload, low at comparator B |
 | `PWM0->_3_LOAD` | | 25 MHz / f - 1 | The period, shared by both outputs |
-| `PWM0->_3_CMPA`, `_3_CMPB` | | LOAD - LOAD × D | The duty cycle of each output |
+| `PWM0->_3_CMPA`, `_3_CMPB` | | $\text{LOAD} - \text{LOAD} \times D$ | The duty cycle of each output |
 | `PWM0->ENABLE` | `PWM6EN` (bit 6), `PWM7EN` (bit 7) | one at a time | Send output A to M0PWM6 (PC4), or output B to M0PWM7 (PC5). A disabled output is held low. |
 
 | PWM frequency | LOAD | Steps per period |
@@ -69,7 +71,7 @@ A motor turns the other way when its voltage is reversed. An **H-bridge** does t
 | Driver | Motor supply | Current per motor | Logic input | Best for |
 | --- | --- | --- | --- | --- |
 | **DRV8833** (TI), two bridges | 2.7 to 10.8 V | 1.5 A RMS, 2 A peak | High above 2 V | Small battery-powered robots, 3 to 9 V motors |
-| **TB6612FNG** (Toshiba), two bridges | Up to 15 V (4.5 to 13.5 V recommended) | 1.2 A average, 3.2 A peak | High above 0.7 × VCC | Moderate-power projects, most 6 to 12 V gear motors |
+| **TB6612FNG** (Toshiba), two bridges | Up to 15 V (4.5 to 13.5 V recommended) | 1.2 A average, 3.2 A peak | High above $0.7 \times V_\text{CC}$ | Moderate-power projects, most 6 to 12 V gear motors |
 | **IBT-2** (two Infineon BTS7960 half bridges), one bridge | 6 to 27 V | 43 A peak | 3.3 to 5 V | Large motors: wheelchairs, e-bikes, wipers |
 
 None of them has a separate speed pin in this wiring. Each bridge has two inputs, and the PWM goes to the input for the direction you want while the other one stays low:
@@ -87,9 +89,11 @@ The TM4C123's generator 3 has two outputs, A on PC4 and B on PC5, so one generat
 
 - **Dead zone.** Below some duty cycle the motor's static friction wins and it doesn't turn at all. A controller must start above this point.
 - **Time constant.** After a step in duty, speed rises like a first-order system: 63% of the way to its final value after one time constant τ. This is how fast the motor can respond, and the control loop in Experiment 7 can't be faster.
-- **Speed from the encoder.** The motor's encoder gives a fixed number of pulses per revolution on each channel (its **CPR**, on the motor's label or datasheet). With f<sub>A</sub> the frequency of channel A on the analyzer:
+- **Speed from the encoder.** The motor's encoder gives a fixed number of pulses per revolution on each channel (its **CPR**, on the motor's label or datasheet). With $f_A$ the frequency of channel A on the analyzer:
 
-> RPM = f<sub>A</sub> × 60 / CPR
+$$
+\text{RPM} = \frac{f_A \times 60}{\text{CPR}}
+$$
 
 Use the CPR at the output shaft, after the gearbox, if your motor's datasheet gives it that way.
 
