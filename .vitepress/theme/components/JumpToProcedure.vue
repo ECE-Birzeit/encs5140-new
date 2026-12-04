@@ -14,7 +14,7 @@ const { frontmatter, theme } = useData()
 const target = ref<{ id: string } | null>(null)
 const IDS = ['activity', 'procedure', 'examples', 'example', 'lab-work', 'tasks']
 const isExperiment = computed(() => /\/experiments\/exp\d+-/.test(route.path))
-const hasPinout = computed(() => isExperiment.value && !!theme.value.lab?.pinout?.boards?.length)
+const hasPinout = computed(() => isExperiment.value && frontmatter.value.pinout !== false && !!theme.value.lab?.pinout?.boards?.length)
 const manual = computed(() => {
   const link = frontmatter.value.manual || theme.value.lab?.manual
   return isExperiment.value && link ? withBase(link) : ''
