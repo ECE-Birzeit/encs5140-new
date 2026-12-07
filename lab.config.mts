@@ -1,5 +1,5 @@
 // Everything about this lab in one place. Edit this file, then write pages in experiments/ and setup/:
-// the sidebar, the Experiment Navigator, the home page, link previews, the favicon and app icons all
+// the sidebar, the Lab Overview, the home page, link previews, the favicon and app icons all
 // follow from it. See README.md.
 import type { DefaultTheme } from 'vitepress'
 
@@ -32,26 +32,11 @@ export default {
   // dashboard counts it. Leave as is.
   analytics: 'G-K834Q72PP9',
 
-  // Three short cards on the home page
-  features: [
-    {
-      icon: { src: '/icons/timing.svg', alt: 'Timing pulse', width: 28, height: 28, wrap: true },
-      title: 'Timing and Sampling',
-      details: 'Measure execution time and interrupt latency with SysTick and the cycle counter, then sample the ADC at an exact rate from a hardware timer.',
-    },
-    {
-      icon: { src: '/icons/motor.svg', alt: 'DC motor', width: 28, height: 28, wrap: true },
-      title: 'Buses and Motor Drive',
-      details: 'Talk to sensors over I²C, stream SPI data with µDMA, and drive a DC motor through an H-bridge with PWM, reading its speed from the encoder.',
-    },
-    {
-      icon: { src: '/icons/schedule.svg', alt: 'Task schedule', width: 28, height: 28, wrap: true },
-      title: 'Control and Scheduling',
-      details: 'Close a speed loop as a periodic task, schedule tasks by hand and then with FreeRTOS, and handle shared resources and deadline misses.',
-    },
-  ],
+  // The home page: a sentence under the lab's name, and what the experiments cover, in one line
+  tagline: 'Real-time interfacing on the TM4C123 LaunchPad: timing, sampling, I²C, SPI with µDMA, motor control and FreeRTOS.',
+  topics: 'Timing, ADC sampling, I²C, SPI with µDMA, PWM motor drive and task scheduling.',
 
-  // Experiments that aren't written yet, listed (without a link) in the Experiment Navigator
+  // Experiments that aren't written yet, listed (dimmed, without a link) in the Lab Overview
   planned: [
     { n: 6, title: 'Input Capture and the Quadrature Encoder', topics: 'Edge-time mode, ultrasonic distance, QEI position and speed' },
     { n: 7, title: 'Closed-Loop Speed Control', topics: 'PI controller as a periodic task, step response, tuning' },

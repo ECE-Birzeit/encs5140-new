@@ -26,9 +26,9 @@ const brand = `:root{--vp-c-brand-1:${mix(L, '#000000', 0.25)};--vp-c-brand-2:${
 .dark{--vp-c-brand-1:${D};--vp-c-brand-2:${mix(D, '#000000', 0.2)};--vp-c-brand-3:${mix(D, '#000000', 0.45)};--vp-c-brand-soft:${D}29;--vp-button-brand-bg:${mix(D, '#000000', 0.45)};--vp-button-brand-hover-bg:${mix(D, '#000000', 0.25)};--vp-button-brand-active-bg:${mix(D, '#000000', 0.2)};--vp-home-hero-name-color:${D}}`
 
 // Words in index.md's front matter that are filled from lab.config.mts
-const tokens: Record<string, string> = { $code: short, $name: lab.name, $platform: lab.platform, $manual: lab.manual ? `./${lab.manual}` : '' }
+const tokens: Record<string, string> = { $code: short, $name: lab.name, $platform: lab.platform, $tagline: lab.tagline, $manual: lab.manual ? `./${lab.manual}` : '' }
 function fill(v: any): any {
-  if (typeof v === 'string') return v.replace(/\$(code|name|platform|manual)\b/g, (m) => tokens[m] ?? m)
+  if (typeof v === 'string') return v.replace(/\$(code|name|platform|tagline|manual)\b/g, (m) => tokens[m] ?? m)
   if (Array.isArray(v)) return v.map(fill).filter((x) => !(x && typeof x === 'object' && x.link === ''))
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)]))
   return v
@@ -79,14 +79,12 @@ export default withPwa(defineConfig({
 
   buildEnd: all(og.buildEnd),
 
-  // The home page's front matter uses $code, $name, $platform and $manual; its cards come from lab.config.mts
+  // The home page's front matter uses $code, $name, $tagline and the rest (see tokens)
   transformPageData(pageData) {
     // No Previous page on the first experiment, no Next page on the last (see lab.mts)
     edges(pageData)
     if (pageData.frontmatter.layout !== 'home') return
     pageData.frontmatter = fill(pageData.frontmatter)
-    // The feature cards come from lab.config.mts unless index.md lists its own
-    if (!pageData.frontmatter.features) pageData.frontmatter.features = lab.features
   },
 
   // Link previews: per-page title, the page's (or site's) description, and canonical URL
@@ -104,9 +102,11 @@ export default withPwa(defineConfig({
   themeConfig: {
     logo: '/favicon.svg',
     siteTitle: `${short}-BZU`,
-    // For the theme: the lab code, the experiments still to come (the Experiment Navigator lists them),
+    // For the theme: the lab code, the experiments still to come (the Lab Overview lists them),
     // the manual, for the "Lab manual (PDF)" button on experiment pages, and the pinout boards, if any
-    lab: { code: lab.code.toLowerCase(), planned: lab.planned, manual: lab.manual ? `/${lab.manual}` : null, pinout: lab.pinout },
+    // and, for the home page's section strip and footer, the name, repository, topics and downloads
+    lab: { code: lab.code.toLowerCase(), planned: lab.planned, manual: lab.manual ? `/${lab.manual}` : null, pinout: lab.pinout,
+      name: lab.name, repo: lab.repo, topics: lab.topics, downloads: lab.downloads },
 
     nav: [
       { text: 'Home', link: '/' },
@@ -122,10 +122,7 @@ export default withPwa(defineConfig({
     search: { provider: 'local' },
     editLink: { pattern: `https://github.com/${lab.repo}/edit/main/:path`, text: 'Edit this page on GitHub' },
     socialLinks: [{ icon: 'github', link: `https://github.com/${lab.repo}` }],
-    footer: {
-      message: `${short} · ${lab.name}`,
-      copyright: 'ECE Labs · Department of Electrical &amp; Computer Engineering, Birzeit University',
-    },
+    // The footer is theme/components/SiteFooter.vue (home page only)
   } as any,
 
   // Installable, offline-capable app. The icons are generated from lab.config.mts by scripts/brand.mts.

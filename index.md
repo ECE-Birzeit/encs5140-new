@@ -1,24 +1,20 @@
 ---
-# The home page. $code, $name, $platform and $manual are filled in from lab.config.mts,
-# so this file rarely needs editing. The feature cards come from lab.config.mts too.
+# The home page. $code, $name and $tagline are filled in from lab.config.mts, so this file rarely
+# needs editing. Below the hero, the section strip and the footer come from theme/index.ts.
 layout: home
 
 hero:
   name: $code
   text: $name
-  tagline: Department of Electrical & Computer Engineering · Birzeit University
+  tagline: $tagline
   image:
     src: /favicon.svg
     alt: $code
   actions:
     - theme: brand
-      text: Explore Experiments
+      text: Start the experiments
       link: /experiments/
     - theme: alt
-      text: Setup Guide
+      text: Setup guide
       link: /setup/
-    - theme: alt
-      text: Download Full Manual
-      link: $manual
-      target: _blank
 ---

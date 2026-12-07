@@ -6,7 +6,7 @@ Step-by-step lab manual for ENCS5140 at Birzeit University, on one board: the TM
 
 **[Open the manual](https://encs5140-new.birzeit.me)** · [Setup guide](https://encs5140-new.birzeit.me/setup/) · [All labs](https://birzeit.me)
 
-> Work in progress: Experiments 1 to 5 are written; the rest are planned in the Experiment Navigator.
+> Work in progress: Experiments 1 to 5 are written; the rest are planned in the Lab Overview.
 
 ## Run it locally
 
@@ -31,7 +31,7 @@ npm run smoke-test:pwa   # check the offline (PWA) build, run after build
 |:--|:--|
 | `lab.config.mts` | Course details, colour, planned experiments, sidebar links |
 | `index.md` | Home page |
-| `experiments/` | One page per experiment (`exp1-measuring-time.md`, …) and the Experiment Navigator |
+| `experiments/` | One page per experiment (`exp1-measuring-time.md`, …) and the Lab Overview |
 | `setup/` | Setup Guide, logic analyzer, board pinout |
 | `snippets/expN/` | Code included into the pages: `main.c` (the Activity, with `// #region` markers) and `task.c` (the Task starter) |
 | `.vitepress/theme/components/` | `Checklist`, `RecordTable` (fillable results tables with CSV export), pinout panel and the rest |
